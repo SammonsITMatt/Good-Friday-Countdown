@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Countdown to Thursday 5 PM</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f172a;
+      --panel: rgba(255,255,255,0.08);
+      --text: #e5e7eb;
+      --muted: #cbd5e1;
+      --accent: #60a5fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(96,165,250,0.18), transparent 35%),
+        linear-gradient(160deg, #020617 0%, #0f172a 55%, #111827 100%);
+      color: var(--text);
+      padding: 24px;
+    }
+
+    .card {
+      width: min(920px, 100%);
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
+      border-radius: 28px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.35);
+      padding: 36px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      line-height: 1.05;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 16px;
+      margin: 22px 0 28px;
+    }
+
+    .unit {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 22px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .value {
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .label {
+      margin-top: 6px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.8rem;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(96,165,250,0.12);
+      border: 1px solid rgba(96,165,250,0.22);
+      color: #dbeafe;
+    }
+
+    .done {
+      margin-top: 24px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      color: #d1fae5;
+      font-weight: 600;
+      display: none;
+    }
+
+    @media (max-width: 700px) {
+      .card { padding: 24px; }
+      .grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="pill">Countdown target: Thursday, April 2, 2026 at 5:00 PM America/Chicago</div>
+    <h1>Time left until 5:00 PM Thursday</h1>
+    <p class="subtitle" id="targetText"></p>
+
+    <section class="grid" aria-label="Countdown timer">
+      <div class="unit">
+        <div class="value" id="days">0</div>
+        <div class="label">Days</div>
+      </div>
+      <div class="unit">
+        <div class="value" id="hours">0</div>
+        <div class="label">Hours</div>
+      </div>
+      <div class="unit">
+        <div class="value" id="minutes">0</div>
+        <div class="label">Minutes</div>
+      </div>
+      <div class="unit">
+        <div class="value" id="seconds">0</div>
+        <div class="label">Seconds</div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <div id="viewerLocal"></div>
+      <div id="chicagoNow"></div>
+    </div>
+
+    <div class="done" id="doneMessage">It’s 5:00 PM Thursday in Chicago.</div>
+  </main>
+
+  <script>
+    const target = new Date('2026-04-02T17:00:00-05:00');
+
+    const parts = {
+      days: document.getElementById('days'),
+      hours: document.getElementById('hours'),
+      minutes: document.getElementById('minutes'),
+      seconds: document.getElementById('seconds')
+    };
+
+    const targetText = document.getElementById('targetText');
+    const viewerLocal = document.getElementById('viewerLocal');
+    const chicagoNow = document.getElementById('chicagoNow');
+    const doneMessage = document.getElementById('doneMessage');
+
+    const targetChicago = new Intl.DateTimeFormat('en-US', {
+      dateStyle: 'full',
+      timeStyle: 'long',
+      timeZone: 'America/Chicago'
+    }).format(target);
+
+    const targetLocal = new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'full',
+      timeStyle: 'long'
+    }).format(target);
+
+    targetText.textContent = `Chicago time: ${targetChicago} • Your local time: ${targetLocal}`;
+
+    function updateNowDisplays() {
+      viewerLocal.textContent = `Your current time: ${new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'medium'
+      }).format(new Date())}`;
+
+      chicagoNow.textContent = `Current Chicago time: ${new Intl.DateTimeFormat('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'medium',
+        timeZone: 'America/Chicago'
+      }).format(new Date())}`;
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = target - now;
+      updateNowDisplays();
+
+      if (diff <= 0) {
+        parts.days.textContent = '0';
+        parts.hours.textContent = '0';
+        parts.minutes.textContent = '0';
+        parts.seconds.textContent = '0';
+        doneMessage.style.display = 'block';
+        return;
+      }
+
+      doneMessage.style.display = 'none';
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      parts.days.textContent = String(days);
+      parts.hours.textContent = String(hours).padStart(2, '0');
+      parts.minutes.textContent = String(minutes).padStart(2, '0');
+      parts.seconds.textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
